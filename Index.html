@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VitrinePro — Mini Site Profissional</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#08080f; font-family:'Segoe UI',sans-serif; color:#e0e0f0; }
+input, select, button { font-family:'Segoe UI',sans-serif; }
+a { text-decoration:none; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+
+const CATEGORIAS = ["Barbearia","Salão de Beleza","Restaurante/Lanchonete","Marmitaria","Doceria/Confeitaria","Manicure/Pedicure","Personal Trainer","Fotógrafo","Designer","Eletricista","Encanador","Pintor","Diarista","Costureira","Pet Shop","Outro"];
+const CORES = [
+  { nome:"Roxo",    bg:"#0f0a1e", card:"#1a1035", accent:"#a855f7", text:"#e2d9f3" },
+  { nome:"Azul",    bg:"#0a0f1e", card:"#101830", accent:"#3b82f6", text:"#d9e8f3" },
+  { nome:"Verde",   bg:"#0a1a0f", card:"#0f2a18", accent:"#22c55e", text:"#d9f3e2" },
+  { nome:"Dourado", bg:"#1a1400", card:"#2a2000", accent:"#f59e0b", text:"#f3ead9" },
+  { nome:"Rosa",    bg:"#1a0a12", card:"#2a1020", accent:"#ec4899", text:"#f3d9e8" },
+  { nome:"Laranja", bg:"#1a0f00", card:"#2a1800", accent:"#f97316", text:"#f3e2d9" },
+];
+const EMOJIS = ["✂️","💇","💅","🍽️","🏋️","📸","🎨","⚡","🔧","🏠","🐾","👗","🍰","🚗","💻","✨","💈","🌸","🍕","☕"];
+
+function slugify(t){ return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"")+"-"+Math.random().toString(36).substr(2,5); }
+function getSites(){ try{ return JSON.parse(localStorage.getItem("vp_sites")||"[]"); }catch{ return []; } }
+function saveSite(s){ const a=getSites(); const i=a.findIndex(x=>x.slug===s.slug); if(i>=0)a[i]=s; else a.push(s); localStorage.setItem("vp_sites",JSON.stringify(a)); }
+
+function MiniSite({data,cor}){
+  const c=CORES[cor||0];
+  const servicos=(data.servicos||[]).filter(s=>s.nome?.trim());
+  const wLink=data.whatsapp?`https://wa.me/55${data.whatsapp.replace(/\D/g,"")}?text=Olá,%20vim%20pelo%20site!`:null;
+  return (
+    <div style={{background:c.bg,borderRadius:16,overflow:"hidden",color:c.text,boxShadow:`0 0 40px ${c.accent}20`}}>
+      <div style={{background:`linear-gradient(135deg,${c.card},${c.bg})`,padding:"32px 20px",textAlign:"center",borderBottom:`1px solid ${c.accent}25`}}>
+        <div style={{width:80,height:80,borderRadius:"50%",background:`${c.accent}15`,border:`3px solid ${c.accent}`,margin:"0 auto 14px",display:"flex",alignItems:"center",justifyContent:"center",fontSize:38}}>{data.emoji||"✨"}</div>
+        <div style={{fontSize:22,fontWeight:900,color:"#fff",marginBottom:4}}>{data.nome||"Seu Negócio"}</div>
+        <div style={{fontSize:11,color:c.accent,letterSpacing:3,textTransform:"uppercase",marginBottom:10}}>{data.categoria}</div>
+        {data.descricao&&<div style={{fontSize:13,opacity:.8,maxWidth:260,margin:"0 auto",lineHeight:1.5}}>{data.descricao}</div>}
+        {data.avaliacao>0&&<div style={{marginTop:10,display:"flex",justifyContent:"center",gap:4,alignItems:"center"}}>{"⭐".repeat(data.avaliacao)}<span style={{fontSize:11,color:c.accent,marginLeft:4}}>{data.avaliacaoTexto||""}</span></div>}
+      </div>
+      {servicos.length>0&&(
+        <div style={{padding:"18px 16px 8px"}}>
+          <div style={{fontSize:10,letterSpacing:3,color:c.accent,textTransform:"uppercase",marginBottom:10}}>// Serviços</div>
+          {servicos.map((s,i)=>(
+            <div key={i} style={{background:c.card,borderRadius:10,padding:"11px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",border:`1px solid ${c.accent}18`,marginBottom:7}}>
+              <div><div style={{fontSize:13,fontWeight:600}}>{s.nome}</div>{s.tempo&&<div style={{fontSize:10,color:c.accent,marginTop:2}}>⏱ {s.tempo}</div>}</div>
+              {s.preco&&<div style={{fontSize:15,fontWeight:800,color:c.accent}}>R$ {s.preco}</div>}
+            </div>
+          ))}
+        </div>
+      )}
+      <div style={{padding:"8px 16px 16px",display:"flex",flexDirection:"column",gap:7}}>
+        {data.horario&&<div style={{background:c.card,borderRadius:10,padding:"10px 14px",display:"flex",gap:10,alignItems:"center",border:`1px solid ${c.accent}18`}}><span>🕐</span><div><div style={{fontSize:10,color:c.accent,letterSpacing:1,textTransform:"uppercase"}}>Horário</div><div style={{fontSize:12,marginTop:1}}>{data.horario}</div></div></div>}
+        {data.endereco&&<div style={{background:c.card,borderRadius:10,padding:"10px 14px",display:"flex",gap:10,alignItems:"center",border:`1px solid ${c.accent}18`}}><span>📍</span><div><div style={{fontSize:10,color:c.accent,letterSpacing:1,textTransform:"uppercase"}}>Endereço</div><div style={{fontSize:12,marginTop:1}}>{data.endereco}</div></div></div>}
+        {data.instagram&&<div style={{background:c.card,borderRadius:10,padding:"10px 14px",display:"flex",gap:10,alignItems:"center",border:`1px solid ${c.accent}18`}}><span>📷</span><div><div style={{fontSize:10,color:c.accent,letterSpacing:1,textTransform:"uppercase"}}>Instagram</div><div style={{fontSize:12,marginTop:1}}>@{data.instagram}</div></div></div>}
+      </div>
+      {wLink&&<div style={{padding:"0 16px 20px"}}><a href={wLink} target="_blank" rel="noreferrer" style={{display:"flex",background:"linear-gradient(135deg,#25d366,#128c7e)",borderRadius:12,padding:14,textAlign:"center",fontWeight:800,fontSize:15,color:"#fff",alignItems:"center",justifyContent:"center",gap:8}}>💬 Agendar pelo WhatsApp</a></div>}
+      <div style={{textAlign:"center",padding:10,borderTop:`1px solid ${c.accent}10`,fontSize:10,opacity:.25,letterSpacing:2}}>FEITO COM VITRINEPRO</div>
+    </div>
+  );
+}
+
+function App(){
+  const [tela,setTela]=React.useState("home");
+  const [data,setData]=React.useState({nome:"",categoria:"",descricao:"",whatsapp:"",horario:"",endereco:"",instagram:"",emoji:"✨",avaliacao:5,avaliacaoTexto:"",servicos:[{nome:"",preco:"",tempo:""},{nome:"",preco:"",tempo:""},{nome:"",preco:"",tempo:""}]});
+  const [cor,setCor]=React.useState(0);
+  const [showEmoji,setShowEmoji]=React.useState(false);
+  const [tab,setTab]=React.useState(0);
+  const [siteSalvo,setSiteSalvo]=React.useState(null);
+  const [sites,setSites]=React.useState(getSites());
+  const [siteVer,setSiteVer]=React.useState(null);
+
+  const set=(k,v)=>setData(d=>({...d,[k]:v}));
+  const setS=(i,k,v)=>{const s=[...data.servicos];s[i]={...s[i],[k]:v};setData(d=>({...d,servicos:s}));};
+  const addS=()=>setData(d=>({...d,servicos:[...d.servicos,{nome:"",preco:"",tempo:""}]}));
+  const remS=i=>setData(d=>({...d,servicos:d.servicos.filter((_,x)=>x!==i)}));
+  const ok=data.nome.trim()&&data.categoria;
+
+  const inp={width:"100%",background:"#12122a",border:"1px solid #2a2a4a",borderRadius:8,padding:"10px 12px",color:"#e0e0f0",fontSize:13,outline:"none",boxSizing:"border-box"};
+  const lbl={fontSize:10,letterSpacing:2,color:"#5050a0",textTransform:"uppercase",marginBottom:5,display:"block"};
+
+  const gerar=()=>{
+    const site={...data,cor,slug:slugify(data.nome),criadoEm:new Date().toLocaleDateString("pt-BR")};
+    saveSite(site); setSiteSalvo(site); setSites(getSites()); setTela("gerado");
+  };
+
+  const Header=()=>(
+    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}}>
+      <div onClick={()=>setTela("home")} style={{cursor:"pointer"}}>
+        <span style={{fontSize:20,fontWeight:900,background:"linear-gradient(135deg,#a855f7,#3b82f6)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>✨ VitrinePro</span>
+      </div>
+      <button onClick={()=>setTela("admin")} style={{background:"#1a1a2e",border:"1px solid #2a2a4a",borderRadius:8,padding:"7px 12px",color:"#a855f7",fontSize:12,cursor:"pointer",fontWeight:700}}>📊 Painel</button>
+    </div>
+  );
+
+  if(tela==="versite") return(
+    <div style={{background:"#08080f",minHeight:"100vh",padding:16}}>
+      <div style={{maxWidth:440,margin:"0 auto"}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16}}>
+          <span style={{fontSize:20,fontWeight:900,background:"linear-gradient(135deg,#a855f7,#3b82f6)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>✨ VitrinePro</span>
+          <button onClick={()=>setTela("admin")} style={{background:"#1a1a2e",border:"1px solid #2a2a4a",borderRadius:8,padding:"7px 12px",color:"#e0e0f0",fontSize:12,cursor:"pointer"}}>← Voltar</button>
+        </div>
+        <MiniSite data={siteVer} cor={siteVer?.cor||0}/>
+      </div>
+    </div>
+  );
+
+  if(tela==="admin") return(
+    <div style={{background:"#08080f",minHeight:"100vh",padding:16}}>
+      <div style={{maxWidth:440,margin:"0 auto"}}>
+        <Header/>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
+          <div style={{color:"#a855f7",fontWeight:800,fontSize:15}}>📊 Seus Clientes</div>
+          <button onClick={()=>setTela("home")} style={{background:"#1a1a2e",border:"1px solid #2a2a4a",borderRadius:8,padding:"7px 12px",color:"#e0e0f0",fontSize:12,cursor:"pointer"}}>← Voltar</button>
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,marginBottom:14}}>
+          {[["Sites criados",sites.length,"#a855f7"],["Ativos",sites.length,"#22c55e"],["Receita est.",`R$${sites.length*150}`,"#f59e0b"]].map(([l,v,c])=>(
+            <div key={l} style={{background:"#12122a",borderRadius:10,padding:"12px 10px",border:`1px solid ${c}25`,textAlign:"center"}}>
+              <div style={{fontSize:20,fontWeight:800,color:c}}>{v}</div>
+              <div style={{fontSize:10,color:"#5050a0",marginTop:2}}>{l}</div>
+            </div>
+          ))}
+        </div>
+        {sites.length===0?(
+          <div style={{background:"#12122a",borderRadius:12,padding:24,textAlign:"center",color:"#5050a0",fontSize:13}}>Nenhum cliente ainda.<br/>Crie o primeiro site! 🚀</div>
+        ):(
+          <div style={{display:"flex",flexDirection:"column",gap:8}}>
+            {sites.map((s,i)=>(
+              <div key={i} style={{background:"#12122a",borderRadius:10,padding:"12px 14px",border:"1px solid #2a2a4a",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                <div>
+                  <div style={{fontSize:14,fontWeight:700,color:"#e0e0f0"}}>{s.nome}</div>
+                  <div style={{fontSize:11,color:"#5050a0",marginTop:2}}>{s.categoria} · {s.criadoEm}</div>
+                </div>
+                <button onClick={()=>{setSiteVer(s);setTela("versite");}} style={{background:"#a855f720",border:"1px solid #a855f740",borderRadius:8,padding:"7px 12px",color:"#a855f7",fontSize:11,cursor:"pointer",fontWeight:700}}>Ver site</button>
+              </div>
+            ))}
+          </div>
+        )}
+        <div style={{background:"#0f1a0f",border:"1px solid #22c55e25",borderRadius:12,padding:14,marginTop:14}}>
+          <div style={{color:"#22c55e",fontWeight:800,fontSize:13,marginBottom:8}}>💰 Meta de renda</div>
+          {[[5,"R$750","R$150/mês"],[10,"R$1.500","R$300/mês"],[20,"R$3.000","R$600/mês"]].map(([n,s,r])=>(
+            <div key={n} style={{display:"flex",justifyContent:"space-between",fontSize:12,color:"#a0c0a0",marginBottom:4}}>
+              <span>{n} clientes</span><span style={{color:"#22c55e",fontWeight:700}}>{s} setup + {r}/mês</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+
+  if(tela==="gerado") return(
+    <div style={{background:"#08080f",minHeight:"100vh",padding:16}}>
+      <div style={{maxWidth:440,margin:"0 auto"}}>
+        <Header/>
+        <div style={{background:"#0f1a0f",border:"1px solid #22c55e40",borderRadius:12,padding:14,marginBottom:16,textAlign:"center"}}>
+          <div style={{fontSize:28}}>🎉</div>
+          <div style={{color:"#22c55e",fontWeight:800,fontSize:15,marginBottom:4}}>Site criado com sucesso!</div>
+          <div style={{fontSize:12,color:"#a0c0a0"}}>vitrinepro.vercel.app/<span style={{color:"#22c55e"}}>{siteSalvo?.slug}</span></div>
+        </div>
+        <MiniSite data={siteSalvo} cor={siteSalvo?.cor||0}/>
+        <div style={{marginTop:14,background:"#12122a",borderRadius:12,padding:14,border:"1px solid #2a2a4a"}}>
+          <div style={{color:"#a855f7",fontWeight:800,fontSize:13,marginBottom:10}}>📲 Como cobrar do cliente</div>
+          {["1. Tire print e mostre pelo WhatsApp","2. Combine R$150-300 de setup","3. Combine R$30-50/mês para manter","4. Receba via PIX e publique o link"].map((t,i)=>(
+            <div key={i} style={{fontSize:12,color:"#a0a0c0",marginBottom:6,display:"flex",gap:8}}><span style={{color:"#a855f7"}}>▸</span>{t}</div>
+          ))}
+        </div>
+        <button onClick={()=>{setTela("home");setData({nome:"",categoria:"",descricao:"",whatsapp:"",horario:"",endereco:"",instagram:"",emoji:"✨",avaliacao:5,avaliacaoTexto:"",servicos:[{nome:"",preco:"",tempo:""},{nome:"",preco:"",tempo:""},{nome:"",preco:"",tempo:""}]});}} style={{marginTop:12,width:"100%",background:"linear-gradient(135deg,#a855f7,#3b82f6)",border:"none",borderRadius:12,padding:14,color:"#fff",fontSize:14,fontWeight:800,cursor:"pointer"}}>
+          + Criar site para outro cliente
+        </button>
+      </div>
+    </div>
+  );
+
+  return(
+    <div style={{background:"#08080f",minHeight:"100vh",padding:16}}>
+      <div style={{maxWidth:440,margin:"0 auto"}}>
+        <Header/>
+        <div style={{textAlign:"center",marginBottom:20}}>
+          <div style={{fontSize:13,color:"#5050a0",letterSpacing:2}}>MINI SITE PROFISSIONAL EM 5 MINUTOS</div>
+          <div style={{fontSize:12,color:"#a855f7",marginTop:6}}>✦ Crie · Compartilhe · Lucre</div>
+        </div>
+        <div style={{display:"flex",background:"#0d0d20",borderRadius:10,padding:4,gap:4,marginBottom:16}}>
+          {["Básico","Serviços","Contato","Visual"].map((t,i)=>(
+            <button key={i} onClick={()=>setTab(i)} style={{flex:1,background:tab===i?"#a855f7":"none",border:"none",borderRadius:7,padding:"8px 4px",color:tab===i?"#fff":"#5050a0",fontSize:12,fontWeight:tab===i?700:400,cursor:"pointer"}}>{t}</button>
+          ))}
+        </div>
+        {tab===0&&(
+          <div style={{display:"flex",flexDirection:"column",gap:12}}>
+            <div style={{display:"flex",gap:10}}>
+              <div style={{position:"relative"}}>
+                <button onClick={()=>setShowEmoji(!showEmoji)} style={{width:52,height:52,background:"#12122a",border:"1px solid #2a2a4a",borderRadius:10,fontSize:26,cursor:"pointer"}}>{data.emoji}</button>
+                {showEmoji&&<div style={{position:"absolute",top:56,left:0,background:"#1a1a3a",border:"1px solid #2a2a4a",borderRadius:10,padding:8,display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:4,zIndex:20,width:168}}>
+                  {EMOJIS.map(e=><button key={e} onClick={()=>{set("emoji",e);setShowEmoji(false);}} style={{background:"none",border:"none",fontSize:22,cursor:"pointer",padding:4}}>{e}</button>)}
+                </div>}
+              </div>
+              <div style={{flex:1}}><label style={lbl}>Nome do negócio *</label><input style={inp} placeholder="Ex: Barbearia do João" value={data.nome} onChange={e=>set("nome",e.target.value)}/></div>
+            </div>
+            <div><label style={lbl}>Categoria *</label><select style={{...inp,cursor:"pointer"}} value={data.categoria} onChange={e=>set("categoria",e.target.value)}><option value="">Selecione...</option>{CATEGORIAS.map(c=><option key={c}>{c}</option>)}</select></div>
+            <div><label style={lbl}>Slogan ou descrição</label><input style={inp} placeholder="Ex: Cortes modernos, atendimento VIP" value={data.descricao} onChange={e=>set("descricao",e.target.value)}/></div>
+            <div><label style={lbl}>Avaliação</label><div style={{display:"flex",gap:6}}>{[1,2,3,4,5].map(n=><button key={n} onClick={()=>set("avaliacao",n)} style={{background:n<=data.avaliacao?"#f59e0b20":"#12122a",border:`1px solid ${n<=data.avaliacao?"#f59e0b":"#2a2a4a"}`,borderRadius:8,padding:"8px 12px",fontSize:16,cursor:"pointer"}}>⭐</button>)}</div></div>
+            <div><label style={lbl}>Texto da avaliação</label><input style={inp} placeholder='Ex: "Mais de 500 clientes satisfeitos"' value={data.avaliacaoTexto} onChange={e=>set("avaliacaoTexto",e.target.value)}/></div>
+          </div>
+        )}
+        {tab===1&&(
+          <div style={{display:"flex",flexDirection:"column",gap:10}}>
+            <div style={{display:"grid",gridTemplateColumns:"2fr 1fr 1fr",gap:6,marginBottom:2}}>
+              {["SERVIÇO","PREÇO","TEMPO"].map(t=><div key={t} style={{fontSize:10,color:"#5050a0",letterSpacing:1}}>{t}</div>)}
+            </div>
+            {data.servicos.map((s,i)=>(
+              <div key={i} style={{display:"grid",gridTemplateColumns:"2fr 1fr 1fr auto",gap:6,alignItems:"center"}}>
+                <input style={inp} placeholder={`Serviço ${i+1}`} value={s.nome} onChange={e=>setS(i,"nome",e.target.value)}/>
+                <input style={inp} placeholder="R$" value={s.preco} onChange={e=>setS(i,"preco",e.target.value)}/>
+                <input style={inp} placeholder="30min" value={s.tempo} onChange={e=>setS(i,"tempo",e.target.value)}/>
+                {data.servicos.length>1&&<button onClick={()=>remS(i)} style={{background:"#2a1020",border:"1px solid #ff336630",borderRadius:8,color:"#ff3366",width:30,height:36,cursor:"pointer",fontSize:14}}>✕</button>}
+              </div>
+            ))}
+            <button onClick={addS} style={{background:"#12122a",border:"1px dashed #2a2a4a",borderRadius:8,padding:10,color:"#5050a0",fontSize:12,cursor:"pointer"}}>+ Adicionar serviço</button>
+          </div>
+        )}
+        {tab===2&&(
+          <div style={{display:"flex",flexDirection:"column",gap:12}}>
+            <div><label style={lbl}>WhatsApp (com DDD)</label><input style={inp} placeholder="11999999999" value={data.whatsapp} onChange={e=>set("whatsapp",e.target.value)}/></div>
+            <div><label style={lbl}>Instagram (sem @)</label><input style={inp} placeholder="barbearia.joao" value={data.instagram} onChange={e=>set("instagram",e.target.value)}/></div>
+            <div><label style={lbl}>Horário de funcionamento</label><input style={inp} placeholder="Seg-Sáb das 9h às 19h" value={data.horario} onChange={e=>set("horario",e.target.value)}/></div>
+            <div><label style={lbl}>Endereço ou bairro</label><input style={inp} placeholder="Rua das Flores, 123 - Centro" value={data.endereco} onChange={e=>set("endereco",e.target.value)}/></div>
+          </div>
+        )}
+        {tab===3&&(
+          <div style={{display:"flex",flexDirection:"column",gap:12}}>
+            <label style={lbl}>Tema de cor</label>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8}}>
+              {CORES.map((c,i)=>(
+                <button key={i} onClick={()=>setCor(i)} style={{background:c.bg,border:`2px solid ${cor===i?c.accent:"#2a2a4a"}`,borderRadius:10,padding:"14px 8px",color:c.accent,fontSize:12,fontWeight:cor===i?800:400,cursor:"pointer",display:"flex",flexDirection:"column",alignItems:"center",gap:4}}>
+                  <div style={{width:20,height:20,borderRadius:"50%",background:c.accent}}/>
+                  {c.nome}
+                </button>
+              ))}
+            </div>
+            <label style={{...lbl,marginTop:8}}>Preview ao vivo</label>
+            <MiniSite data={data} cor={cor}/>
+          </div>
+        )}
+        <button onClick={()=>ok&&gerar()} style={{marginTop:18,width:"100%",background:ok?"linear-gradient(135deg,#a855f7,#3b82f6)":"#1a1a2e",border:"none",borderRadius:12,padding:16,color:ok?"#fff":"#404060",fontSize:15,fontWeight:800,cursor:ok?"pointer":"not-allowed",letterSpacing:1}}>
+          {ok?"✨ GERAR SITE DO CLIENTE":"Preencha nome e categoria"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
